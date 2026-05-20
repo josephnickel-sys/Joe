@@ -1,0 +1,29 @@
+name: HEA-IC Hourly Report
+
+on:
+  schedule:
+    # Every hour 6 AM – 4 PM ET (10:00–20:00 UTC), Mon–Fri
+    - cron: "0 10-20 * * 1-5"
+  workflow_dispatch: # allows manual run from GitHub Actions tab
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install snowflake-connector-python requests pytz
+
+      - name: Send hourly report
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
+          PHOTO_GOAL: ${{ vars.PHOTO_GOAL }}
+        run: python scripts/hourly_report.py
